@@ -2,8 +2,10 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/app_settings.dart';
 import '../models/aquarium.dart';
 import '../models/feeding.dart';
+import '../models/fish.dart';
 import '../models/water_change.dart';
 import '../models/water_reading.dart';
 
@@ -105,4 +107,38 @@ class LocalStorageService {
 
   Future<void> saveFeedingLogs(List<FeedingLog> logs) =>
       saveList('feedingLogs', logs, (l) => l.toJson());
+
+  List<TankFish> loadTankFish() => loadList('tankFish', TankFish.fromJson);
+
+  Future<void> saveTankFish(List<TankFish> fish) =>
+      saveList('tankFish', fish, (f) => f.toJson());
+
+  AppSettings loadSettings() {
+    final raw = readState()['settings'];
+    if (raw is Map<String, dynamic>) return AppSettings.fromJson(raw);
+    if (raw is Map) {
+      return AppSettings.fromJson(Map<String, dynamic>.from(raw));
+    }
+    return const AppSettings();
+  }
+
+  Future<void> saveSettings(AppSettings settings) async {
+    final state = readState();
+    state['settings'] = settings.toJson();
+    await writeState(state);
+  }
+
+  String exportJsonString() => jsonEncode(readState());
+
+  Future<void> importJsonString(String raw) async {
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Backup must be a JSON object.');
+    }
+    await writeState(decoded);
+  }
+
+  Future<void> clearAll() async {
+    await _requirePrefs.remove(stateKey);
+  }
 }

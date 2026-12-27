@@ -1,11 +1,15 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:aquapet/app/aquapet_app.dart';
+import 'package:aquapet/data/fish_catalog_repository.dart';
 import 'package:aquapet/data/local_storage_service.dart';
 import 'package:aquapet/models/aquarium.dart';
 import 'package:aquapet/models/feeding.dart';
+import 'package:aquapet/models/fish.dart';
 import 'package:aquapet/models/water_change.dart';
 import 'package:aquapet/models/water_reading.dart';
 import 'package:aquapet/state/aquapet_controller.dart';
@@ -150,5 +154,66 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Feeding history (1)'), findsOneWidget);
+  });
+
+  testWidgets('Fish tab shows compatibility verdict and roster',
+      (tester) async {
+    final prefs = await SharedPreferences.getInstance();
+    final json = File('assets/data/fish_catalog.json').readAsStringSync();
+    final catalog = FishCatalogRepository.fromJsonString(json);
+    final controller = AquapetController(
+      LocalStorageService.withPreferences(prefs),
+      fishCatalog: catalog,
+    );
+    await controller.load();
+    final tank = Aquarium.create(name: 'Community', volumeLitres: 100);
+    await controller.addAquarium(tank);
+    await controller.saveTankFish(TankFish(
+      id: 'f-1',
+      aquariumId: tank.id,
+      speciesId: 'neon-tetra',
+      count: 6,
+      addedOn: DateTime(2026, 12, 27),
+    ));
+
+    await tester.pumpWidget(AquaPetApp(controller: controller));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fish'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Compatibility: Compatible'), findsOneWidget);
+    expect(find.text('Neon Tetra'), findsOneWidget);
+  });
+
+  testWidgets('Alerts and Settings screens render and show rule toggles',
+      (tester) async {
+    final prefs = await SharedPreferences.getInstance();
+    final controller = AquapetController(
+      LocalStorageService.withPreferences(prefs),
+    );
+    await controller.load();
+    final tank = Aquarium.create(name: 'Main Tank', volumeLitres: 80);
+    await controller.addAquarium(tank);
+    await controller.addWaterReading(WaterReading.create(
+      aquariumId: tank.id,
+      ph: 8.5,
+      ammoniaPpm: 0.5,
+      temperatureC: 25,
+    ));
+
+    await tester.pumpWidget(AquaPetApp(controller: controller));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Alerts'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Active alerts (2)'), findsOneWidget);
+    expect(find.text('Alert rules'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Export JSON backup'), findsOneWidget);
+    expect(find.text('Load sample tank'), findsOneWidget);
   });
 }

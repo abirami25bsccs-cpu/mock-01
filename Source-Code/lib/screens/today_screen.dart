@@ -1,9 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/aquarium.dart';
+import '../services/compatibility_service.dart';
+import '../services/feeding_service.dart';
+import '../services/schedule_service.dart';
 import '../services/water_quality_service.dart';
 import '../state/aquapet_controller.dart';
 import '../state/aquapet_scope.dart';
+import '../utils/units.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/sheets/tank_editor_sheet.dart';
 import '../widgets/sheets/water_reading_sheet.dart';
@@ -38,6 +42,37 @@ class TodayScreen extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final aquarium = controller.selectedAquarium!;
     final tanks = controller.aquariums;
+
+    final settings = controller.settings;
+    final volumeDisplay = settings.useGallons
+        ? '${const ScheduleService().litresToGallons(aquarium.volumeLitres).toStringAsFixed(0)} gal'
+        : '${aquarium.volumeLitres.toStringAsFixed(0)} L';
+    final tempUnit = tempUnitLabel(fahrenheit: settings.useFahrenheit);
+    final tempMin =
+        formatTemp(aquarium.tempMinC, fahrenheit: settings.useFahrenheit);
+    final tempMax =
+        formatTemp(aquarium.tempMaxC, fahrenheit: settings.useFahrenheit);
+
+    final schedules = controller.feedingSchedulesFor(aquarium.id);
+    final feedingLogs = controller.feedingLogsFor(aquarium.id);
+    final overdueFeeding = const FeedingService()
+        .hasOverdueFeeding(schedules, feedingLogs);
+    final wcSchedule = controller.waterChangeScheduleFor(aquarium.id);
+    final wcLogs = controller.waterChangesFor(aquarium.id);
+    final wcDue = wcSchedule != null &&
+        !wcSchedule.isPaused &&
+        const ScheduleService().isWaterChangeDue(
+          aquarium.startedOn,
+          wcSchedule.intervalDays,
+          lastCompletedAt: wcLogs.isEmpty ? null : wcLogs.first.changedAt,
+        );
+    final roster = controller.fishFor(aquarium.id);
+    final compat = const CompatibilityService().evaluateRoster(
+      tank: aquarium,
+      roster: roster,
+      catalog: controller.fishCatalogMap,
+    );
+    final alertCount = controller.activeAlerts().length;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -76,12 +111,13 @@ class TodayScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Text('${aquarium.volumeLitres.toStringAsFixed(0)} L · '
+        Text(
+            '$volumeDisplay · '
             '${aquarium.waterType} · '
             'pH ${aquarium.phMin.toStringAsFixed(1)}–'
             '${aquarium.phMax.toStringAsFixed(1)} · '
-            '${aquarium.tempMinC.toStringAsFixed(0)}–'
-            '${aquarium.tempMaxC.toStringAsFixed(0)} °C',
+            '${tempMin.toStringAsFixed(0)}–'
+            '${tempMax.toStringAsFixed(0)} $tempUnit',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                 )),
@@ -105,16 +141,37 @@ class TodayScreen extends StatelessWidget {
           child: ListTile(
             leading: Icon(Icons.calendar_today_outlined, color: scheme.primary),
             title: const Text('Feeding & water changes'),
-            subtitle: const Text('Schedules arrive in M3 and M4'),
+            subtitle: Text([
+              if (overdueFeeding) 'Feeding overdue' else 'Feeding on track',
+              if (wcDue) 'Water change due' else if (wcSchedule == null) 'No water-change schedule' else 'Water change on track',
+            ].join(' · ')),
             trailing: const Icon(Icons.chevron_right),
           ),
         ),
         const SizedBox(height: 8),
         Card(
           child: ListTile(
-            leading: Icon(Icons.notifications_outlined, color: scheme.primary),
+            leading: Icon(Icons.pets_outlined, color: scheme.primary),
+            title: Text('Fish compatibility: ${compat.verdictLabel}'),
+            subtitle: Text(roster.isEmpty
+                ? 'No fish added yet'
+                : '${roster.fold<int>(0, (s, f) => s + f.count)} fish · ${compat.issues.length} finding(s)'),
+            trailing: const Icon(Icons.chevron_right),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Card(
+          child: ListTile(
+            leading: Icon(
+              alertCount > 0
+                  ? Icons.notifications_active_outlined
+                  : Icons.notifications_outlined,
+              color: alertCount > 0 ? scheme.error : scheme.primary,
+            ),
             title: const Text('Alerts'),
-            subtitle: const Text('Water-quality alerts arrive in M6'),
+            subtitle: Text(alertCount == 0
+                ? 'All clear — no active alerts'
+                : '$alertCount active alert(s)'),
             trailing: const Icon(Icons.chevron_right),
           ),
         ),
@@ -127,6 +184,8 @@ class TodayScreen extends StatelessWidget {
     const quality = WaterQualityService();
     final readings = controller.readingsFor(aquarium.id);
     final latest = readings.isEmpty ? null : readings.first;
+    final useF = controller.settings.useFahrenheit;
+    final unit = tempUnitLabel(fahrenheit: useF);
     return Row(
       children: [
         Expanded(
@@ -159,9 +218,10 @@ class TodayScreen extends StatelessWidget {
             label: 'Temp',
             value: latest == null
                 ? '—'
-                : '${latest.temperatureC.toStringAsFixed(1)} °C',
-            target: '${aquarium.tempMinC.toStringAsFixed(0)}–'
-                '${aquarium.tempMaxC.toStringAsFixed(0)} °C',
+                : '${formatTemp(latest.temperatureC, fahrenheit: useF).toStringAsFixed(1)} $unit',
+            target:
+                '${formatTemp(aquarium.tempMinC, fahrenheit: useF).toStringAsFixed(0)}–'
+                '${formatTemp(aquarium.tempMaxC, fahrenheit: useF).toStringAsFixed(0)} $unit',
             status: latest == null
                 ? null
                 : quality.evaluateTemperature(aquarium, latest.temperatureC),

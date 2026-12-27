@@ -10,5 +10,6 @@ Future<void> main() async {
   await storage.init();
   final controller = AquapetController(storage);
   await controller.load();
+  await controller.loadFishCatalog();
   runApp(AquaPetApp(controller: controller));
 }

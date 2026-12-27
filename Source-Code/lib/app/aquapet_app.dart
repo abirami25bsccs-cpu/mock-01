@@ -12,15 +12,18 @@ class AquaPetApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'AquaPet',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
-      home: AquapetScope(
-        controller: controller,
-        child: const AppShell(),
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) => MaterialApp(
+        title: 'AquaPet',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: controller.settings.themeModeValue,
+        home: AquapetScope(
+          controller: controller,
+          child: const AppShell(),
+        ),
       ),
     );
   }
