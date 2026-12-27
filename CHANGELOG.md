@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [cd5131f] - 2026-12-27 21:58:42 IST
+
+- **Progression**: `a1f6b7f` --> `63c1173` --> `cd5131f`
+- **Old Commit Hash**: `a1f6b7f` (changelog commit: `63c1173`)
+- **New Commit Hash**: `cd5131f`
+- **Timestamp (IST)**: `2026-12-27 21:58:42 IST`
+- **Commit Message**: `feat(feeding): implement M4 feeding schedules, daily checklist and mark-fed logs`
+
+### Progression Summary
+Implemented M4 feeding schedules in Source-Code: FeedingSchedule and FeedingLog models with offline persistence via LocalStorageService and AquapetController (including cascade deletes).
+Added FeedingService for HH:mm validation, days-of-week recurrence, daily checklist matching one-tap mark-fed logs, next-due and overdue calculation; added FeedingScheduleSheet and FeedingScreen with checklist, schedules and feeding history.
+Extended StatusChip with an optional custom label for Overdue badges; added unit and widget tests, verified flutter analyze (no issues) and flutter test (23 tests passed).
+Real Chrome screenshot saved at assets/screenshots/04-feeding.png.
+
+### Keylogger Report
+Keylogger was not built or running during this session (setup/keylogger/Windows/check.ps1 reports BUILT no, RUNNING no).
+Newest log setup/keylogger/Windows/logs/2026-12-24__19-18-06.log is 0 KB and idle; no keystrokes were recorded for this commit.
+No keylogger log recorded for this session; this entry reflects the staged M4 files and captured screenshot 04-feeding.png.
+
+---
+
 ## [a1f6b7f] - 2026-12-27 21:47:00 IST
 
 - **Progression**: `5c936c4` --> `8eec74b` --> `a1f6b7f`
