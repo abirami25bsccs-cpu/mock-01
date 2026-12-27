@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2bc63ec] - 2026-12-27 19:19:25 IST
+
+- **Progression**: `f774a0f` --> `2bc63ec`
+- **Old Commit Hash**: `f774a0f`
+- **New Commit Hash**: `2bc63ec`
+- **Timestamp (IST)**: `2026-12-27 19:19:25 IST`
+- **Commit Message**: `feat(tanks): implement M1 foundation, theme, navigation and aquarium management`
+
+### Progression Summary
+Implemented M1 AquaPet foundation in Source-Code with Material 3 light/dark/system theme, AquaPetApp shell, and 5-tab bottom navigation.
+Added offline-first local storage and state layers (Aquarium model, LocalStorageService over shared_preferences, AquapetController/scope) for creating and editing tanks.
+Built Today dashboard, tank editor sheet, and stub screens for Water, Feeding, Fish and Alerts to match the approved milestone plan.
+Verified flutter analyze (no issues) and flutter test (4 tests passed); screenshot saved at assets/screenshots/01-today.png.
+
+### Keylogger Report
+Keylogger was not built or running during this session (setup/keylogger/Windows/check.ps1 reports BUILT no, RUNNING no).
+Newest log setup/keylogger/Windows/logs/2026-12-24__19-18-06.log is 0 KB and idle, so no keystrokes were recorded for this commit.
+No keylogger log recorded for this session; this entry reflects the staged M1 files and captured screenshot 01-today.png.
+
+---
+
 ## [6f4cd06] - 2026-12-24 19:20:32 IST
 
 - **Progression**: `371e220` --> `6e7d921` --> `6f4cd06`
