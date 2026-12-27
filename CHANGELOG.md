@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a1f6b7f] - 2026-12-27 21:47:00 IST
+
+- **Progression**: `5c936c4` --> `8eec74b` --> `a1f6b7f`
+- **Old Commit Hash**: `5c936c4` (changelog commit: `8eec74b`)
+- **New Commit Hash**: `a1f6b7f`
+- **Timestamp (IST)**: `2026-12-27 21:47:00 IST`
+- **Commit Message**: `feat(water-changes): implement M3 partial water-change schedules, calculator and logs`
+
+### Progression Summary
+Implemented M3 partial water changes in Source-Code: WaterChangeSchedule and WaterChangeLog models with offline persistence via LocalStorageService and AquapetController.
+Added ScheduleService for percentage/litre/gallon conversion, due-date calculation and validation; added schedule and log sheets plus a Water changes tab with volume calculator, quick percent chips, reminders and change history.
+Added unit and widget tests covering conversions, due dates, persistence, cascading tank deletion and UI rendering; verified flutter analyze (no issues) and flutter test (17 tests passed).
+Real Chrome screenshot saved at assets/screenshots/03-water-change.png.
+
+### Keylogger Report
+Keylogger was not built or running during this session (setup/keylogger/Windows/check.ps1 reports BUILT no, RUNNING no).
+Newest log setup/keylogger/Windows/logs/2026-12-24__19-18-06.log is 0 KB and idle; no keystrokes were recorded for this commit.
+No keylogger log recorded for this session; this entry reflects the staged M3 files and captured screenshot 03-water-change.png.
+
+---
+
 ## [5c936c4] - 2026-12-27 20:35:13 IST
 
 - **Progression**: `2bc63ec` --> `c1354c4` --> `5c936c4`
