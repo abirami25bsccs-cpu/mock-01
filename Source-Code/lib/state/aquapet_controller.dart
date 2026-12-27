@@ -2,18 +2,21 @@ import 'package:flutter/foundation.dart';
 
 import '../data/local_storage_service.dart';
 import '../models/aquarium.dart';
+import '../models/water_reading.dart';
 
 /// Single source of truth for AquaPet state. Every mutation persists locally.
 class AquapetController extends ChangeNotifier {
   final LocalStorageService storage;
 
   List<Aquarium> _aquariums = <Aquarium>[];
+  List<WaterReading> _waterReadings = <WaterReading>[];
   String? _selectedAquariumId;
   bool _isLoading = true;
 
   AquapetController(this.storage);
 
   List<Aquarium> get aquariums => List.unmodifiable(_aquariums);
+  List<WaterReading> get waterReadings => List.unmodifiable(_waterReadings);
   bool get isLoading => _isLoading;
 
   Aquarium? get selectedAquarium {
@@ -24,8 +27,17 @@ class AquapetController extends ChangeNotifier {
     return _aquariums.first;
   }
 
+  List<WaterReading> readingsFor(String aquariumId) {
+    final list = _waterReadings
+        .where((r) => r.aquariumId == aquariumId)
+        .toList()
+      ..sort((a, b) => b.recordedAt.compareTo(a.recordedAt));
+    return list;
+  }
+
   Future<void> load() async {
     _aquariums = storage.loadAquariums();
+    _waterReadings = storage.loadWaterReadings();
     _selectedAquariumId = selectedAquarium?.id;
     _isLoading = false;
     notifyListeners();
@@ -54,10 +66,24 @@ class AquapetController extends ChangeNotifier {
 
   Future<void> deleteAquarium(String id) async {
     _aquariums.removeWhere((a) => a.id == id);
+    _waterReadings.removeWhere((r) => r.aquariumId == id);
+    await storage.saveAquariums(_aquariums);
+    await storage.saveWaterReadings(_waterReadings);
     if (_selectedAquariumId == id) {
       _selectedAquariumId = _aquariums.isEmpty ? null : _aquariums.first.id;
     }
-    await storage.saveAquariums(_aquariums);
+    notifyListeners();
+  }
+
+  Future<void> addWaterReading(WaterReading reading) async {
+    _waterReadings.add(reading);
+    await storage.saveWaterReadings(_waterReadings);
+    notifyListeners();
+  }
+
+  Future<void> deleteWaterReading(String id) async {
+    _waterReadings.removeWhere((r) => r.id == id);
+    await storage.saveWaterReadings(_waterReadings);
     notifyListeners();
   }
 }

@@ -1,9 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/aquarium.dart';
+import '../services/water_quality_service.dart';
 import '../state/aquapet_controller.dart';
 import '../state/aquapet_scope.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/sheets/tank_editor_sheet.dart';
+import '../widgets/sheets/water_reading_sheet.dart';
+import '../widgets/status_chip.dart';
 
 class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
@@ -82,43 +86,20 @@ class TodayScreen extends StatelessWidget {
                   color: scheme.onSurfaceVariant,
                 )),
         const SizedBox(height: 20),
-        Text('Latest water readings',
-            style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 8),
         Row(
           children: [
             Expanded(
-              child: _ReadingCard(
-                label: 'pH',
-                value: '—',
-                target: '${aquarium.phMin.toStringAsFixed(1)}–'
-                    '${aquarium.phMax.toStringAsFixed(1)}',
-              ),
+              child: Text('Latest water readings',
+                  style: Theme.of(context).textTheme.titleMedium),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _ReadingCard(
-                label: 'Ammonia',
-                value: '—',
-                target: '≤ ${aquarium.ammoniaMaxPpm} ppm',
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _ReadingCard(
-                label: 'Temp',
-                value: '—',
-                target: '${aquarium.tempMinC.toStringAsFixed(0)}–'
-                    '${aquarium.tempMaxC.toStringAsFixed(0)} °C',
-              ),
+            TextButton(
+              onPressed: () => showWaterReadingSheet(context, aquarium),
+              child: const Text('Log reading'),
             ),
           ],
         ),
         const SizedBox(height: 8),
-        Text('Manual reading history and status arrive in M2.',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                )),
+        _buildReadingCards(context, controller, aquarium),
         const SizedBox(height: 20),
         Card(
           child: ListTile(
@@ -140,17 +121,68 @@ class TodayScreen extends StatelessWidget {
       ],
     );
   }
+
+  Widget _buildReadingCards(
+      BuildContext context, AquapetController controller, Aquarium aquarium) {
+    const quality = WaterQualityService();
+    final readings = controller.readingsFor(aquarium.id);
+    final latest = readings.isEmpty ? null : readings.first;
+    return Row(
+      children: [
+        Expanded(
+          child: _ReadingCard(
+            label: 'pH',
+            value: latest == null ? '—' : latest.ph.toStringAsFixed(2),
+            target: '${aquarium.phMin.toStringAsFixed(1)}–'
+                '${aquarium.phMax.toStringAsFixed(1)}',
+            status: latest == null
+                ? null
+                : quality.evaluatePh(aquarium, latest.ph),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _ReadingCard(
+            label: 'Ammonia',
+            value: latest == null
+                ? '—'
+                : '${latest.ammoniaPpm.toStringAsFixed(2)} ppm',
+            target: '≤ ${aquarium.ammoniaMaxPpm} ppm',
+            status: latest == null
+                ? null
+                : quality.evaluateAmmonia(aquarium, latest.ammoniaPpm),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _ReadingCard(
+            label: 'Temp',
+            value: latest == null
+                ? '—'
+                : '${latest.temperatureC.toStringAsFixed(1)} °C',
+            target: '${aquarium.tempMinC.toStringAsFixed(0)}–'
+                '${aquarium.tempMaxC.toStringAsFixed(0)} °C',
+            status: latest == null
+                ? null
+                : quality.evaluateTemperature(aquarium, latest.temperatureC),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _ReadingCard extends StatelessWidget {
   final String label;
   final String value;
   final String target;
+  final ParameterStatus? status;
 
   const _ReadingCard({
     required this.label,
     required this.value,
     required this.target,
+    required this.status,
   });
 
   @override
@@ -158,7 +190,7 @@ class _ReadingCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -167,9 +199,13 @@ class _ReadingCard extends StatelessWidget {
                     .textTheme
                     .labelLarge
                     ?.copyWith(color: scheme.onSurfaceVariant)),
-            const SizedBox(height: 8),
-            Text(value, style: Theme.of(context).textTheme.headlineMedium),
+            const SizedBox(height: 6),
+            Text(value, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 4),
+            if (status != null) ...[
+              StatusChip(status: status!),
+              const SizedBox(height: 4),
+            ],
             Text(target,
                 style: Theme.of(context)
                     .textTheme

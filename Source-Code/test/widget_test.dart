@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:aquapet/app/aquapet_app.dart';
 import 'package:aquapet/data/local_storage_service.dart';
 import 'package:aquapet/models/aquarium.dart';
+import 'package:aquapet/models/water_reading.dart';
 import 'package:aquapet/state/aquapet_controller.dart';
 
 void main() {
@@ -47,5 +48,32 @@ void main() {
     expect(find.text('Betta Tank'), findsOneWidget);
     expect(find.text('30 L · freshwater · pH 6.5–7.8 · 22–28 °C'),
         findsOneWidget);
+  });
+
+  testWidgets('Water tab renders status chips and reading history',
+      (tester) async {
+    final prefs = await SharedPreferences.getInstance();
+    final controller = AquapetController(
+      LocalStorageService.withPreferences(prefs),
+    );
+    await controller.load();
+    final tank = Aquarium.create(name: 'Betta Tank', volumeLitres: 30);
+    await controller.addAquarium(tank);
+    await controller.addWaterReading(WaterReading.create(
+      aquariumId: tank.id,
+      ph: 7.0,
+      ammoniaPpm: 0,
+      temperatureC: 25,
+      note: 'Weekly test',
+    ));
+
+    await tester.pumpWidget(AquaPetApp(controller: controller));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Water'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Water quality · Betta Tank'), findsOneWidget);
+    expect(find.text('Good'), findsWidgets);
+    expect(find.textContaining('Weekly test'), findsOneWidget);
   });
 }

@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/aquarium.dart';
+import '../models/water_reading.dart';
 
 /// Offline-first persistence backed by a single versioned JSON blob in
-/// shared_preferences. All future entities (readings, schedules, roster) share
-/// this state map so it can later be replaced by an SQL implementation without
-/// changing any screen.
+/// shared_preferences. All entities share this state map so it can later be
+/// replaced by an SQL implementation without changing any screen.
 class LocalStorageService {
   static const String stateKey = 'aquapet.v1.state';
 
@@ -42,16 +42,41 @@ class LocalStorageService {
     await _requirePrefs.setString(stateKey, jsonEncode(state));
   }
 
-  List<Aquarium> loadAquariums() {
-    final list = readState()['aquariums'] as List<dynamic>? ?? const <dynamic>[];
+  List<Map<String, dynamic>> _loadRawList(String key) {
+    final list = readState()[key] as List<dynamic>? ?? const <dynamic>[];
     return list
-        .map((item) => Aquarium.fromJson(item as Map<String, dynamic>))
+        .map((item) => Map<String, dynamic>.from(item as Map<String, dynamic>))
         .toList(growable: true);
   }
 
-  Future<void> saveAquariums(List<Aquarium> aquariums) async {
+  Future<void> _saveRawList(
+      String key, List<Map<String, dynamic>> items) async {
     final state = readState();
-    state['aquariums'] = aquariums.map((a) => a.toJson()).toList();
+    state[key] = items;
     await writeState(state);
   }
+
+  List<T> loadList<T>(
+    String key,
+    T Function(Map<String, dynamic>) fromJson,
+  ) =>
+      _loadRawList(key).map(fromJson).toList(growable: true);
+
+  Future<void> saveList<T>(
+    String key,
+    List<T> items,
+    Map<String, dynamic> Function(T) toJson,
+  ) =>
+      _saveRawList(key, items.map(toJson).toList());
+
+  List<Aquarium> loadAquariums() => loadList('aquariums', Aquarium.fromJson);
+
+  Future<void> saveAquariums(List<Aquarium> aquariums) =>
+      saveList('aquariums', aquariums, (a) => a.toJson());
+
+  List<WaterReading> loadWaterReadings() =>
+      loadList('waterReadings', WaterReading.fromJson);
+
+  Future<void> saveWaterReadings(List<WaterReading> readings) =>
+      saveList('waterReadings', readings, (r) => r.toJson());
 }

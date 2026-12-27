@@ -1,5 +1,7 @@
 /// A single aquarium with its volume and safe target ranges for manual tests.
 class Aquarium {
+  static int _sequence = 0;
+
   final String id;
   final String name;
   final double volumeLitres;
@@ -36,7 +38,7 @@ class Aquarium {
     double? tempMaxC,
   }) {
     return Aquarium(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      id: '${DateTime.now().microsecondsSinceEpoch}-${++_sequence}',
       name: name.trim(),
       volumeLitres: volumeLitres,
       waterType: waterType,
