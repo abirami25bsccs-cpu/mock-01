@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5c936c4] - 2026-12-27 20:35:13 IST
+
+- **Progression**: `2bc63ec` --> `c1354c4` --> `5c936c4`
+- **Old Commit Hash**: `2bc63ec` (changelog commit: `c1354c4`)
+- **New Commit Hash**: `5c936c4`
+- **Timestamp (IST)**: `2026-12-27 20:35:13 IST`
+- **Commit Message**: `feat(water): implement M2 manual water readings, status evaluation and history`
+
+### Progression Summary
+Implemented M2 manual water tracking in Source-Code: WaterReading model, validated reading sheet for pH, ammonia, temperature and optional notes, and local persistence through AquapetController and LocalStorageService.
+Added WaterQualityService with target-based Good/Watch/Danger evaluation per tank, StatusChip, TrendSparkline (CustomPainter), reading history with delete, and live status cards on Today and Water screens.
+Made generated aquarium and reading IDs collision-safe and added unit/widget tests covering range boundaries, history ordering, persistence and UI rendering.
+Verified flutter analyze (no issues) and flutter test (10 tests passed); real Chrome screenshot saved at assets/screenshots/02-water.png.
+
+### Keylogger Report
+Keylogger was not built or running during this session (setup/keylogger/Windows/check.ps1 reports BUILT no, RUNNING no).
+Newest log setup/keylogger/Windows/logs/2026-12-24__19-18-06.log is 0 KB and idle; no keystrokes were recorded for this commit.
+No keylogger log recorded for this session; this entry reflects the staged M2 files and captured screenshot 02-water.png.
+
+---
+
 ## [2bc63ec] - 2026-12-27 19:19:25 IST
 
 - **Progression**: `f774a0f` --> `2bc63ec`
