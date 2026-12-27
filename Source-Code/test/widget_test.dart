@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:aquapet/app/aquapet_app.dart';
 import 'package:aquapet/data/local_storage_service.dart';
 import 'package:aquapet/models/aquarium.dart';
+import 'package:aquapet/models/feeding.dart';
 import 'package:aquapet/models/water_change.dart';
 import 'package:aquapet/models/water_reading.dart';
 import 'package:aquapet/state/aquapet_controller.dart';
@@ -115,5 +116,39 @@ void main() {
     );
     expect(find.textContaining('Change history ('), findsOneWidget);
     expect(find.textContaining('Dechlorinator'), findsOneWidget);
+  });
+
+  testWidgets('Feeding tab shows checklist and one-tap mark fed',
+      (tester) async {
+    final prefs = await SharedPreferences.getInstance();
+    final controller = AquapetController(
+      LocalStorageService.withPreferences(prefs),
+    );
+    await controller.load();
+    final tank = Aquarium.create(name: 'Betta Tank', volumeLitres: 30);
+    await controller.addAquarium(tank);
+    final schedule = FeedingSchedule.create(
+      aquariumId: tank.id,
+      foodName: 'Betta pellets',
+      amount: '2 pellets',
+      timesOfDay: ['08:00', '18:00'],
+      daysOfWeek: [1, 2, 3, 4, 5, 6, 7],
+    );
+    await controller.saveFeedingSchedule(schedule);
+
+    await tester.pumpWidget(AquaPetApp(controller: controller));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Feeding'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Feeding · Betta Tank'), findsOneWidget);
+    expect(find.textContaining('Today’s feeding checklist'), findsOneWidget);
+    expect(find.textContaining('Betta pellets (2 pellets)'), findsWidgets);
+    expect(find.text('Feeding history (0)'), findsOneWidget);
+
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Feeding history (1)'), findsOneWidget);
   });
 }

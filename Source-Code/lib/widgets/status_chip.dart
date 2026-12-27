@@ -15,8 +15,9 @@ Color statusColor(ParameterStatus status, ColorScheme scheme) {
 
 class StatusChip extends StatelessWidget {
   final ParameterStatus status;
+  final String? label;
 
-  const StatusChip({super.key, required this.status});
+  const StatusChip({super.key, required this.status, this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +30,7 @@ class StatusChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
-        const WaterQualityService().statusLabel(status),
+        label ?? const WaterQualityService().statusLabel(status),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: color,
               fontWeight: FontWeight.w700,

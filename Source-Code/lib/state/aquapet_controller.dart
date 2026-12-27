@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/local_storage_service.dart';
 import '../models/aquarium.dart';
+import '../models/feeding.dart';
 import '../models/water_change.dart';
 import '../models/water_reading.dart';
 
@@ -13,6 +14,8 @@ class AquapetController extends ChangeNotifier {
   List<WaterReading> _waterReadings = <WaterReading>[];
   List<WaterChangeSchedule> _waterChangeSchedules = <WaterChangeSchedule>[];
   List<WaterChangeLog> _waterChangeLogs = <WaterChangeLog>[];
+  List<FeedingSchedule> _feedingSchedules = <FeedingSchedule>[];
+  List<FeedingLog> _feedingLogs = <FeedingLog>[];
   String? _selectedAquariumId;
   bool _isLoading = true;
 
@@ -24,6 +27,9 @@ class AquapetController extends ChangeNotifier {
       List.unmodifiable(_waterChangeSchedules);
   List<WaterChangeLog> get waterChangeLogs =>
       List.unmodifiable(_waterChangeLogs);
+  List<FeedingSchedule> get feedingSchedules =>
+      List.unmodifiable(_feedingSchedules);
+  List<FeedingLog> get feedingLogs => List.unmodifiable(_feedingLogs);
   bool get isLoading => _isLoading;
 
   Aquarium? get selectedAquarium {
@@ -57,11 +63,24 @@ class AquapetController extends ChangeNotifier {
     return list;
   }
 
+  List<FeedingSchedule> feedingSchedulesFor(String aquariumId) =>
+      _feedingSchedules.where((s) => s.aquariumId == aquariumId).toList();
+
+  List<FeedingLog> feedingLogsFor(String aquariumId) {
+    final list = _feedingLogs
+        .where((l) => l.aquariumId == aquariumId)
+        .toList()
+      ..sort((a, b) => b.fedAt.compareTo(a.fedAt));
+    return list;
+  }
+
   Future<void> load() async {
     _aquariums = storage.loadAquariums();
     _waterReadings = storage.loadWaterReadings();
     _waterChangeSchedules = storage.loadWaterChangeSchedules();
     _waterChangeLogs = storage.loadWaterChangeLogs();
+    _feedingSchedules = storage.loadFeedingSchedules();
+    _feedingLogs = storage.loadFeedingLogs();
     _selectedAquariumId = selectedAquarium?.id;
     _isLoading = false;
     notifyListeners();
@@ -93,10 +112,14 @@ class AquapetController extends ChangeNotifier {
     _waterReadings.removeWhere((r) => r.aquariumId == id);
     _waterChangeSchedules.removeWhere((s) => s.aquariumId == id);
     _waterChangeLogs.removeWhere((l) => l.aquariumId == id);
+    _feedingSchedules.removeWhere((s) => s.aquariumId == id);
+    _feedingLogs.removeWhere((l) => l.aquariumId == id);
     await storage.saveAquariums(_aquariums);
     await storage.saveWaterReadings(_waterReadings);
     await storage.saveWaterChangeSchedules(_waterChangeSchedules);
     await storage.saveWaterChangeLogs(_waterChangeLogs);
+    await storage.saveFeedingSchedules(_feedingSchedules);
+    await storage.saveFeedingLogs(_feedingLogs);
     if (_selectedAquariumId == id) {
       _selectedAquariumId = _aquariums.isEmpty ? null : _aquariums.first.id;
     }
@@ -142,6 +165,37 @@ class AquapetController extends ChangeNotifier {
   Future<void> deleteWaterChangeLog(String id) async {
     _waterChangeLogs.removeWhere((l) => l.id == id);
     await storage.saveWaterChangeLogs(_waterChangeLogs);
+    notifyListeners();
+  }
+
+  Future<void> saveFeedingSchedule(FeedingSchedule schedule) async {
+    final index = _feedingSchedules.indexWhere((s) => s.id == schedule.id);
+    if (index == -1) {
+      _feedingSchedules.add(schedule);
+    } else {
+      _feedingSchedules[index] = schedule;
+    }
+    await storage.saveFeedingSchedules(_feedingSchedules);
+    notifyListeners();
+  }
+
+  Future<void> deleteFeedingSchedule(String id) async {
+    _feedingSchedules.removeWhere((s) => s.id == id);
+    _feedingLogs.removeWhere((l) => l.scheduleId == id);
+    await storage.saveFeedingSchedules(_feedingSchedules);
+    await storage.saveFeedingLogs(_feedingLogs);
+    notifyListeners();
+  }
+
+  Future<void> addFeedingLog(FeedingLog log) async {
+    _feedingLogs.add(log);
+    await storage.saveFeedingLogs(_feedingLogs);
+    notifyListeners();
+  }
+
+  Future<void> deleteFeedingLog(String id) async {
+    _feedingLogs.removeWhere((l) => l.id == id);
+    await storage.saveFeedingLogs(_feedingLogs);
     notifyListeners();
   }
 }

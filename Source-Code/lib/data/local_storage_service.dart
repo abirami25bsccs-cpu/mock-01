@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/aquarium.dart';
+import '../models/feeding.dart';
 import '../models/water_change.dart';
 import '../models/water_reading.dart';
 
@@ -92,4 +93,16 @@ class LocalStorageService {
 
   Future<void> saveWaterChangeLogs(List<WaterChangeLog> logs) =>
       saveList('waterChangeLogs', logs, (l) => l.toJson());
+
+  List<FeedingSchedule> loadFeedingSchedules() =>
+      loadList('feedingSchedules', FeedingSchedule.fromJson);
+
+  Future<void> saveFeedingSchedules(List<FeedingSchedule> schedules) =>
+      saveList('feedingSchedules', schedules, (s) => s.toJson());
+
+  List<FeedingLog> loadFeedingLogs() =>
+      loadList('feedingLogs', FeedingLog.fromJson);
+
+  Future<void> saveFeedingLogs(List<FeedingLog> logs) =>
+      saveList('feedingLogs', logs, (l) => l.toJson());
 }
