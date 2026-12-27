@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f92a189] - 2026-12-27 22:12:02 IST
+
+- **Progression**: `cd5131f` --> `1035084` --> `f92a189`
+- **Old Commit Hash**: `cd5131f` (changelog commit: `1035084`)
+- **New Commit Hash**: `f92a189`
+- **Timestamp (IST)**: `2026-12-27 22:12:02 IST`
+- **Commit Message**: `feat(compatibility,alerts): implement M5 fish compatibility and M6 alerts, settings and backup`
+
+### Progression Summary
+Implemented M5 fish species compatibility in Source-Code with a 30-species offline catalog (assets/data/fish_catalog.json), FishSpecies/TankFish models, FishCatalogRepository, CompatibilityService, AddFishSheet with pre-add preview and override, FishScreen roster, and CompatibilityScreen report.
+Implemented M6 alerts and settings with AppSettings, AlertService (water quality, overdue feeding, water change due, and compatibility rules with toggles and snooze), AlertsScreen, live navigation Badge.count, and SettingsScreen (units, theme mode, JSON export/import, sample tank, reset).
+Updated TodayScreen with live schedule, compatibility and alert summaries, and moved asset catalog loading to main.dart via AquapetController.loadFishCatalog() so widget tests remain fast and deterministic.
+Added compatibility_service_test.dart, alert_service_test.dart, and M5/M6 widget tests; verified flutter analyze (no issues) and flutter test (33 tests passed).
+
+### Keylogger Report
+Newest log setup/keylogger/Windows/logs/2026-12-27__22-00-15.log (174 bytes) records the brief session startup request.
+No detailed coding keystrokes were logged for the M5/M6 edits; this entry reflects the committed Source-Code files and verification results.
+Chrome screenshots 05-fish-compatibility.png and 06-alerts-settings.png and Step 5 release APK/AAB builds remain to be completed next.
+
+---
+
 ## [cd5131f] - 2026-12-27 21:58:42 IST
 
 - **Progression**: `a1f6b7f` --> `63c1173` --> `cd5131f`
