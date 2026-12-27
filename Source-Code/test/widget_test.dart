@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:aquapet/app/aquapet_app.dart';
 import 'package:aquapet/data/local_storage_service.dart';
 import 'package:aquapet/models/aquarium.dart';
+import 'package:aquapet/models/water_change.dart';
 import 'package:aquapet/models/water_reading.dart';
 import 'package:aquapet/state/aquapet_controller.dart';
 
@@ -75,5 +76,44 @@ void main() {
     expect(find.textContaining('Water quality · Betta Tank'), findsOneWidget);
     expect(find.text('Good'), findsWidgets);
     expect(find.textContaining('Weekly test'), findsOneWidget);
+  });
+
+  testWidgets('Water changes tab renders schedule, calculator and logs',
+      (tester) async {
+    final prefs = await SharedPreferences.getInstance();
+    final controller = AquapetController(
+      LocalStorageService.withPreferences(prefs),
+    );
+    await controller.load();
+    final tank = Aquarium.create(name: 'Betta Tank', volumeLitres: 40);
+    await controller.addAquarium(tank);
+    await controller.saveWaterChangeSchedule(WaterChangeSchedule.create(
+      aquariumId: tank.id,
+      intervalDays: 7,
+      percent: 25,
+    ));
+    await controller.addWaterChangeLog(WaterChangeLog.create(
+      aquariumId: tank.id,
+      percent: 25,
+      litresChanged: 10,
+      products: 'Dechlorinator',
+    ));
+
+    await tester.pumpWidget(AquaPetApp(controller: controller));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Water'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Water changes'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Water changes · Betta Tank'), findsOneWidget);
+    expect(find.text('Volume calculator'), findsOneWidget);
+    expect(find.textContaining('10.0 L'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.textContaining('Dechlorinator'),
+      300,
+    );
+    expect(find.textContaining('Change history ('), findsOneWidget);
+    expect(find.textContaining('Dechlorinator'), findsOneWidget);
   });
 }

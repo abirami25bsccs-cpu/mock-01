@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/local_storage_service.dart';
 import '../models/aquarium.dart';
+import '../models/water_change.dart';
 import '../models/water_reading.dart';
 
 /// Single source of truth for AquaPet state. Every mutation persists locally.
@@ -10,6 +11,8 @@ class AquapetController extends ChangeNotifier {
 
   List<Aquarium> _aquariums = <Aquarium>[];
   List<WaterReading> _waterReadings = <WaterReading>[];
+  List<WaterChangeSchedule> _waterChangeSchedules = <WaterChangeSchedule>[];
+  List<WaterChangeLog> _waterChangeLogs = <WaterChangeLog>[];
   String? _selectedAquariumId;
   bool _isLoading = true;
 
@@ -17,6 +20,10 @@ class AquapetController extends ChangeNotifier {
 
   List<Aquarium> get aquariums => List.unmodifiable(_aquariums);
   List<WaterReading> get waterReadings => List.unmodifiable(_waterReadings);
+  List<WaterChangeSchedule> get waterChangeSchedules =>
+      List.unmodifiable(_waterChangeSchedules);
+  List<WaterChangeLog> get waterChangeLogs =>
+      List.unmodifiable(_waterChangeLogs);
   bool get isLoading => _isLoading;
 
   Aquarium? get selectedAquarium {
@@ -35,9 +42,26 @@ class AquapetController extends ChangeNotifier {
     return list;
   }
 
+  WaterChangeSchedule? waterChangeScheduleFor(String aquariumId) {
+    for (final schedule in _waterChangeSchedules) {
+      if (schedule.aquariumId == aquariumId) return schedule;
+    }
+    return null;
+  }
+
+  List<WaterChangeLog> waterChangesFor(String aquariumId) {
+    final list = _waterChangeLogs
+        .where((l) => l.aquariumId == aquariumId)
+        .toList()
+      ..sort((a, b) => b.changedAt.compareTo(a.changedAt));
+    return list;
+  }
+
   Future<void> load() async {
     _aquariums = storage.loadAquariums();
     _waterReadings = storage.loadWaterReadings();
+    _waterChangeSchedules = storage.loadWaterChangeSchedules();
+    _waterChangeLogs = storage.loadWaterChangeLogs();
     _selectedAquariumId = selectedAquarium?.id;
     _isLoading = false;
     notifyListeners();
@@ -67,8 +91,12 @@ class AquapetController extends ChangeNotifier {
   Future<void> deleteAquarium(String id) async {
     _aquariums.removeWhere((a) => a.id == id);
     _waterReadings.removeWhere((r) => r.aquariumId == id);
+    _waterChangeSchedules.removeWhere((s) => s.aquariumId == id);
+    _waterChangeLogs.removeWhere((l) => l.aquariumId == id);
     await storage.saveAquariums(_aquariums);
     await storage.saveWaterReadings(_waterReadings);
+    await storage.saveWaterChangeSchedules(_waterChangeSchedules);
+    await storage.saveWaterChangeLogs(_waterChangeLogs);
     if (_selectedAquariumId == id) {
       _selectedAquariumId = _aquariums.isEmpty ? null : _aquariums.first.id;
     }
@@ -84,6 +112,36 @@ class AquapetController extends ChangeNotifier {
   Future<void> deleteWaterReading(String id) async {
     _waterReadings.removeWhere((r) => r.id == id);
     await storage.saveWaterReadings(_waterReadings);
+    notifyListeners();
+  }
+
+  Future<void> saveWaterChangeSchedule(WaterChangeSchedule schedule) async {
+    final index = _waterChangeSchedules
+        .indexWhere((s) => s.aquariumId == schedule.aquariumId);
+    if (index == -1) {
+      _waterChangeSchedules.add(schedule);
+    } else {
+      _waterChangeSchedules[index] = schedule.copyWith(id: _waterChangeSchedules[index].id);
+    }
+    await storage.saveWaterChangeSchedules(_waterChangeSchedules);
+    notifyListeners();
+  }
+
+  Future<void> deleteWaterChangeSchedule(String id) async {
+    _waterChangeSchedules.removeWhere((s) => s.id == id);
+    await storage.saveWaterChangeSchedules(_waterChangeSchedules);
+    notifyListeners();
+  }
+
+  Future<void> addWaterChangeLog(WaterChangeLog log) async {
+    _waterChangeLogs.add(log);
+    await storage.saveWaterChangeLogs(_waterChangeLogs);
+    notifyListeners();
+  }
+
+  Future<void> deleteWaterChangeLog(String id) async {
+    _waterChangeLogs.removeWhere((l) => l.id == id);
+    await storage.saveWaterChangeLogs(_waterChangeLogs);
     notifyListeners();
   }
 }

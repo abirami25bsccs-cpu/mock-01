@@ -10,32 +10,59 @@ import '../widgets/sheets/tank_editor_sheet.dart';
 import '../widgets/sheets/water_reading_sheet.dart';
 import '../widgets/status_chip.dart';
 import '../widgets/trend_sparkline.dart';
+import 'water_change_screen.dart';
 
-class WaterScreen extends StatelessWidget {
+class WaterScreen extends StatefulWidget {
   const WaterScreen({super.key});
+
+  @override
+  State<WaterScreen> createState() => _WaterScreenState();
+}
+
+class _WaterScreenState extends State<WaterScreen> {
+  bool _showChanges = false;
 
   @override
   Widget build(BuildContext context) {
     final controller = AquapetScope.of(context);
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) {
-        final tank = controller.selectedAquarium;
-        if (tank == null) {
-          return EmptyState(
-            icon: Icons.water_drop_outlined,
-            title: 'No aquariums yet',
-            message: 'Add an aquarium before logging water readings.',
-            actionLabel: 'Add aquarium',
-            onAction: () => showTankEditorSheet(context),
-          );
-        }
-        return _buildWater(context, controller, tank);
-      },
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment(value: false, label: Text('Readings')),
+              ButtonSegment(value: true, label: Text('Water changes')),
+            ],
+            selected: {_showChanges},
+            onSelectionChanged: (v) => setState(() => _showChanges = v.first),
+          ),
+        ),
+        Expanded(
+          child: ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) {
+              final tank = controller.selectedAquarium;
+              if (tank == null) {
+                return EmptyState(
+                  icon: Icons.water_drop_outlined,
+                  title: 'No aquariums yet',
+                  message: 'Add an aquarium before tracking water.',
+                  actionLabel: 'Add aquarium',
+                  onAction: () => showTankEditorSheet(context),
+                );
+              }
+              return _showChanges
+                  ? WaterChangeScreen()
+                  : _buildReadings(context, controller, tank);
+            },
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _buildWater(
+  Widget _buildReadings(
       BuildContext context, AquapetController controller, Aquarium tank) {
     final scheme = Theme.of(context).colorScheme;
     final readings = controller.readingsFor(tank.id);

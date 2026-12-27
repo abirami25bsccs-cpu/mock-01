@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/aquarium.dart';
+import '../models/water_change.dart';
 import '../models/water_reading.dart';
 
 /// Offline-first persistence backed by a single versioned JSON blob in
@@ -79,4 +80,16 @@ class LocalStorageService {
 
   Future<void> saveWaterReadings(List<WaterReading> readings) =>
       saveList('waterReadings', readings, (r) => r.toJson());
+
+  List<WaterChangeSchedule> loadWaterChangeSchedules() =>
+      loadList('waterChangeSchedules', WaterChangeSchedule.fromJson);
+
+  Future<void> saveWaterChangeSchedules(List<WaterChangeSchedule> schedules) =>
+      saveList('waterChangeSchedules', schedules, (s) => s.toJson());
+
+  List<WaterChangeLog> loadWaterChangeLogs() =>
+      loadList('waterChangeLogs', WaterChangeLog.fromJson);
+
+  Future<void> saveWaterChangeLogs(List<WaterChangeLog> logs) =>
+      saveList('waterChangeLogs', logs, (l) => l.toJson());
 }
