@@ -4,6 +4,7 @@
 **/.idea/
 **/*.iml
 **/android/.gradle/
+**/android/.kotlin/
 **/android/local.properties
 **/.flutter-plugins-dependencies
 *.cache.dill*
@@ -21,3 +22,7 @@
 # OS noise
 .DS_Store
 Thumbs.db
+
+# Large release artifacts in apk/ stay out of git (see apk/README.md)
+apk/*.apk
+apk/*.aab

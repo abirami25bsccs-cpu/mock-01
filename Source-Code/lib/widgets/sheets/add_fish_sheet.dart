@@ -27,10 +27,7 @@ Future<void> showAddFishSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => AquapetScope(
-      controller: AquapetScope.of(context),
-      child: _AddFishSheet(aquarium: aquarium, existing: existing),
-    ),
+    builder: (_) => _AddFishSheet(aquarium: aquarium, existing: existing),
   );
 }
 

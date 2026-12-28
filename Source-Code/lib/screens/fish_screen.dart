@@ -61,10 +61,7 @@ class FishScreen extends StatelessWidget {
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => AquapetScope(
-                        controller: controller,
-                        child: CompatibilityScreen(aquarium: aquarium),
-                      ),
+                      builder: (_) => CompatibilityScreen(aquarium: aquarium),
                     ),
                   );
                 },

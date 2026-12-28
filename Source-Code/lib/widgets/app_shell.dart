@@ -50,10 +50,7 @@ class _AppShellState extends State<AppShell> {
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => AquapetScope(
-                        controller: controller,
-                        child: const SettingsScreen(),
-                      ),
+                      builder: (_) => const SettingsScreen(),
                     ),
                   );
                 },

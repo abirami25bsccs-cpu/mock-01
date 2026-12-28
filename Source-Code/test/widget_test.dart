@@ -216,4 +216,83 @@ void main() {
     expect(find.text('Export JSON backup'), findsOneWidget);
     expect(find.text('Load sample tank'), findsOneWidget);
   });
+
+  testWidgets('Add aquarium modal sheet saves and persists via app root',
+      (tester) async {
+    final prefs = await SharedPreferences.getInstance();
+    final controller = AquapetController(
+      LocalStorageService.withPreferences(prefs),
+    );
+    await controller.load();
+
+    await tester.pumpWidget(AquaPetApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Add aquarium'));
+    await tester.pumpAndSettle();
+    expect(find.text('Save aquarium'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Aquarium name'),
+      'Main Tank',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Volume (L)'),
+      '120',
+    );
+    await tester.ensureVisible(find.text('Save aquarium'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save aquarium'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Save aquarium'), findsNothing);
+    expect(controller.aquariums, hasLength(1));
+    expect(controller.aquariums.single.name, 'Main Tank');
+    expect(find.text('Main Tank'), findsOneWidget);
+    expect(find.text('No aquariums yet'), findsNothing);
+
+    final reloaded = AquapetController(
+      LocalStorageService.withPreferences(prefs),
+    );
+    await reloaded.load();
+    expect(reloaded.aquariums, hasLength(1));
+    expect(reloaded.aquariums.single.volumeLitres, 120);
+  });
+
+  testWidgets('Log reading modal sheet saves and closes via app root',
+      (tester) async {
+    final prefs = await SharedPreferences.getInstance();
+    final controller = AquapetController(
+      LocalStorageService.withPreferences(prefs),
+    );
+    await controller.load();
+    final tank = Aquarium.create(name: 'Main Tank', volumeLitres: 120);
+    await controller.addAquarium(tank);
+
+    await tester.pumpWidget(AquaPetApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Log reading').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Save reading'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Note (optional)'),
+      'Weekly check',
+    );
+    await tester.ensureVisible(find.text('Save reading'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save reading'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Save reading'), findsNothing);
+    expect(controller.readingsFor(tank.id), hasLength(1));
+    expect(find.text('7.00'), findsOneWidget);
+
+    await tester.tap(find.text('Water'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Weekly check'), findsOneWidget);
+  });
 }
