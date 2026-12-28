@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9fb68f6] - 2026-12-28 22:47:51 IST
+
+- **Progression**: `e536d17` --> `9fb68f6`
+- **Old Commit Hash**: `e536d17`
+- **New Commit Hash**: `9fb68f6`
+- **Timestamp (IST)**: `2026-12-28 22:47:51 IST`
+- **Commit Message**: `docs(step-5): record verified release APK and AAB builds`
+
+### Progression Summary
+Release APK and AAB built on GitHub Actions (run 52343439865, ubuntu-latest, Flutter 3.50.4) and copied to apk/aquapet-1.0.0.apk (49.05 MiB) and apk/aquapet-1.0.0.aab (48.62 MiB); SHA-256 checksums match CI and v2 signature verifies.
+Local release builds remain blocked by Smart App Control blocking gen_snapshot.exe; the CI workflow android-release.yml provides a reproducible cloud release path.
+On-device testing on Android 12 (API 31, x86_64) caught and verified the fix for AquapetScope sitting below the root Navigator; modal sheets now save and persist offline with 0 uncaught exceptions.
+BUILD_VERIFICATION.md records sizes, SHA-256 hashes, analyze/test results (35 tests pass), emulator verification, and real keylogger status.
+
+### Keylogger Report
+check.ps1 reports BUILT no, RUNNING no (klog.exe is missing) and LOGGING no; keylogger remains unbuilt and disabled.
+Newest log setup/keylogger/Windows/logs/2026-12-28__21-11-06.log is 0 KB and contains zero keystrokes, so it has nothing in common with this commit's content.
+Commit content comes from Git changes, CI release logs, artifact hashing/signature checks, and on-device emulator verification rather than keystroke logs.
+Keylogger is intentionally not built or started per project rules.
+
+---
+
 ## [6ed8030] - 2026-12-28 21:26:54 IST
 
 - **Progression**: `ba1adbf` --> `f50c160` --> `6ed8030`
