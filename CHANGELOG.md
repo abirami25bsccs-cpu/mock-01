@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [013fe8a] - 2026-12-28 21:25:56 IST
+
+- **Progression**: `f92a189` --> `9e19cb0` --> `013fe8a`
+- **Old Commit Hash**: `f92a189` (changelog commit: `9e19cb0`)
+- **New Commit Hash**: `013fe8a`
+- **Timestamp (IST)**: `2026-12-28 21:25:56 IST`
+- **Commit Message**: `docs(screenshots): add M5 fish compatibility Chrome screenshot`
+
+### Progression Summary
+Added real Chrome screenshot assets/screenshots/05-fish-compatibility.png (1280x720) for M5 fish compatibility.
+Captured from the running Flutter Chrome build (CDP Page.captureScreenshot) showing the CompatibilityScreen report: Overall verdict Conflict, shared temperature range (No overlap) and shared pH range (7.0-7.5), and 11 itemised findings with Conflict/Caution chips, details and suggested fixes (tank volume too small for Angelfish/Goldfish, undersized Neon Tetra school, no temperature overlap, Betta solitary conflict).
+The M5 feature code and unit/widget tests were delivered in commit f92a189 (30-species bundled fish_catalog.json, CompatibilityService, AddFishSheet preview + override, FishScreen, CompatibilityScreen); final flutter analyze reports no issues and flutter test passes 33/33 tests.
+
+### Keylogger Report
+Keylogger check (setup/keylogger/Windows/check.ps1) reports BUILT no and RUNNING no (klog.exe is missing); LOGGING no.
+Latest log setup/keylogger/Windows/logs/2026-12-28__21-11-06.log is 0 KB and idle (last keystroke >700s ago), so no keylogger log recorded keystrokes for this session.
+This entry is derived from Git commit contents (05-fish-compatibility.png), not from keylogger input.
+
+---
+
 ## [f92a189] - 2026-12-27 22:12:02 IST
 
 - **Progression**: `cd5131f` --> `1035084` --> `f92a189`
