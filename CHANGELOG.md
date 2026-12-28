@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6ed8030] - 2026-12-28 21:26:54 IST
+
+- **Progression**: `ba1adbf` --> `f50c160` --> `6ed8030`
+- **Old Commit Hash**: `ba1adbf` (changelog commit: `f50c160`)
+- **New Commit Hash**: `6ed8030`
+- **Timestamp (IST)**: `2026-12-28 21:26:54 IST`
+- **Commit Message**: `chore(step-5): record final verification and release build status`
+
+### Progression Summary
+Step 5 final verification completed and recorded in BUILD_VERIFICATION.md.
+flutter analyze reports No issues found; flutter test passes all 33 tests; all 6 milestone Chrome screenshots are present in assets/screenshots/ (01-today.png through 06-alerts-settings.png).
+Release Android builds were attempted and both failed at :app:compileFlutterBuildRelease because Windows Application Control (WDAC) blocks gen_snapshot.EXE on this machine; no APK/AAB was produced, nothing copied to apk/, and no binary artifacts are committed.
+BUILD_VERIFICATION.md documents the unblock options (WDAC exclusion for the Flutter SDK directory or building on an unrestricted host) and the keylogger status.
+
+### Keylogger Report
+Keylogger check (setup/keylogger/Windows/check.ps1) reports BUILT no, RUNNING no (klog.exe missing) and LOGGING no.
+Latest log setup/keylogger/Windows/logs/2026-12-28__21-11-06.log is 0 KB and idle; no keylogger log recorded keystrokes for this session.
+Keylogger is left disabled as recommended; this report is derived from Git state, analyze/test output and build command results.
+
+---
+
 ## [ba1adbf] - 2026-12-28 21:26:21 IST
 
 - **Progression**: `013fe8a` --> `514fbc8` --> `ba1adbf`
