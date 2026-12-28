@@ -56,7 +56,12 @@ Source commit built: `e536d17` (`main`). Run URL: <https://github.com/abirami25b
 
 ### 3.2 Artifact locations, sizes, and SHA-256
 
-Both files are present locally in `apk/` alongside the unchanged `apk/README.md`. Per `PROMPT.md` and `AGENTS.md`, `.apk`/`.aab` binaries are **not committed** (and are listed in `.gitignore`).
+Both files are present locally in `apk/` alongside the unchanged `apk/README.md`.
+
+- **APK pushed to GitHub**: `apk/aquapet-1.0.0.apk` is committed to `main` on explicit user request ("push the apk file to the github").
+  - View on GitHub: <https://github.com/abirami25bsccs-cpu/mock-01/blob/main/apk/aquapet-1.0.0.apk>
+  - Direct download: <https://github.com/abirami25bsccs-cpu/mock-01/raw/main/apk/aquapet-1.0.0.apk>
+- **AAB kept local**: `apk/aquapet-1.0.0.aab` is not committed (still listed in `.gitignore`); it is available locally at `apk/aquapet-1.0.0.aab`.
 
 | Artifact | Local path | Size (bytes) | Size (MiB) | SHA-256 |
 |---|---|---|---|---|
