@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ba1adbf] - 2026-12-28 21:26:21 IST
+
+- **Progression**: `013fe8a` --> `514fbc8` --> `ba1adbf`
+- **Old Commit Hash**: `013fe8a` (changelog commit: `514fbc8`)
+- **New Commit Hash**: `ba1adbf`
+- **Timestamp (IST)**: `2026-12-28 21:26:21 IST`
+- **Commit Message**: `docs(screenshots): add M6 alerts and settings Chrome screenshot`
+
+### Progression Summary
+Added real Chrome screenshot assets/screenshots/06-alerts-settings.png (1280x720) for M6 alerts and alert settings.
+Captured from the running Flutter Chrome build (CDP Page.captureScreenshot) showing AlertsScreen with Active alerts (4): Ammonia Danger (0.35 ppm) critical alert, pH Watch (6.10) warning, Overdue feeding warning and Partial water change due (25%, ~15.0 L) info alert, each with a Snooze action, plus the Alert rules switches (Water quality, Overdue feeding, Water change due, Fish compatibility) and the Alerts navigation badge.
+The M6 feature code (AlertService, AlertsScreen with badge/snooze/toggles, SettingsScreen with units/theme/JSON backup/sample tank/reset, AppSettings) was delivered in commit f92a189; final flutter analyze reports no issues and flutter test passes 33/33 tests. All 6 milestone screenshots now exist in assets/screenshots/.
+
+### Keylogger Report
+Keylogger check (setup/keylogger/Windows/check.ps1) reports BUILT no and RUNNING no (klog.exe is missing); LOGGING no.
+Latest log setup/keylogger/Windows/logs/2026-12-28__21-11-06.log is 0 KB and idle (last keystroke >900s ago), so no keylogger log recorded keystrokes for this session.
+This entry is derived from Git commit contents (06-alerts-settings.png), not from keylogger input.
+
+---
+
 ## [013fe8a] - 2026-12-28 21:25:56 IST
 
 - **Progression**: `f92a189` --> `9e19cb0` --> `013fe8a`
