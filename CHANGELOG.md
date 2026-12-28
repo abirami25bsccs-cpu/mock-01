@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [151e7ff] - 2026-12-28 22:51:06 IST
+
+- **Progression**: `9fb68f6` --> `cefaadb` --> `151e7ff`
+- **Old Commit Hash**: `9fb68f6` (changelog commit: `cefaadb`)
+- **New Commit Hash**: `151e7ff`
+- **Timestamp (IST)**: `2026-12-28 22:51:06 IST`
+- **Commit Message**: `chore(apk): add release APK aquapet-1.0.0.apk to repository`
+
+### Progression Summary
+Committed apk/aquapet-1.0.0.apk (51,437,438 bytes / 49.05 MiB, SHA-256 97fdc529f6a8747c4d4e3fa858b936d5818ae05868f31ca2d807b1cc492f99cb) to git on explicit user request.
+Updated .gitignore so the release APK is tracked while apk/*.aab stays untracked locally.
+BUILD_VERIFICATION.md now documents the GitHub blob and direct-download URLs for the pushed APK.
+Source commit and binary content are unchanged from the CI-verified release build (run 52343439865).
+
+### Keylogger Report
+check.ps1 status remains BUILT no, RUNNING no (klog.exe missing) and LOGGING no; keylogger is disabled.
+Latest log setup/keylogger/Windows/logs/2026-12-28__21-11-06.log is 0 KB with zero recorded keystrokes.
+Nothing in the keylogger log corresponds to this commit; details come from git diff and artifact metadata.
+Keylogger was not built or started during this session.
+
+---
+
 ## [9fb68f6] - 2026-12-28 22:47:51 IST
 
 - **Progression**: `e536d17` --> `9fb68f6`
