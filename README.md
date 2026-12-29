@@ -48,7 +48,3 @@ Verified deliverables:
 - **Broader water chemistry & species catalogue:** Support additional parameters (nitrite, nitrate, general/carbonate hardness) and expand the bundled fish compatibility catalogue with custom species entries.
 - **Optional cloud backup/sync:** Keep offline-first operation by default while adding opt-in encrypted cloud backup and multi-device sync.
 - **Play Store & iOS distribution:** Generate a dedicated upload keystore with Play App Signing and upload `aquapet-1.0.0.aab` to Google Play Console, and extend platform support to iOS.
-
-## Name
-
-**Abirami**
